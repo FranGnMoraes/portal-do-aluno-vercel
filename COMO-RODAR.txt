@@ -1,0 +1,24 @@
+COMO RODAR O PROJETO (precisa de DOIS terminais)
+
+Na primeira vez, dentro desta pasta:
+  npm ci
+
+Terminal 1 — API local (deixe rodando):
+  npm run api        -> http://localhost:3001
+
+Terminal 2 — site:
+  npm run dev        -> http://localhost:5173
+
+Login fictício para demonstração:
+  e-mail: aluno@portal.com
+  senha:  1234
+
+Não use credenciais ou dados reais. A senha do db.json está em texto porque este
+é um exercício didático, não um sistema de autenticação para produção.
+
+Build de produção:
+  npm run build      -> gera a pasta dist/
+
+Para requisitos, alterações, aprendizados e instruções de publicação, consulte
+o README.md desta pasta. Antes de publicar, configure VITE_API_URL com uma API
+pública funcional; sem ela, o site tentará acessar o localhost do visitante.
