@@ -4,10 +4,10 @@ import RedacaoCard from "../components/RedacaoCard.jsx";
 import Resumo from "../components/Resumo.jsx";
 import GraficoNotas from "../components/GraficoNotas.jsx";
 import AlternarTema from "../components/AlternarTema.jsx";
-import "../estilo.css";
+import "../styles/estilo.css";
 import { useNavigate } from "react-router-dom";
-import { lerSessao, sair } from "../auth.js";
-import { solicitarApi } from "../api.js";
+import { lerSessao, sair } from "../services/auth.js";
+import { solicitarApi } from "../services/api.js";
 
 export default function Portal({ tema, aoAlternarTema }) {
   const [redacoes, setRedacoes] = useState([]);

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { salvarSessao } from "../auth.js";
-import { solicitarApi } from "../api.js";
+import { salvarSessao } from "../services/auth.js";
+import { solicitarApi } from "../services/api.js";
 import AlternarTema from "../components/AlternarTema.jsx";
 import LogoPortal from "../components/LogoPortal.jsx";
-import "../estilo.css";
+import "../styles/estilo.css";
 
 export default function Login({ tema, aoAlternarTema }) {
   const [email, setEmail] = useState("");

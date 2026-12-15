@@ -58,20 +58,20 @@ Não use dados ou senhas reais. A senha está em texto no `db.json` apenas para 
 
 - `src/App.jsx`, `src/main.jsx`: rotas, inicialização do React Router e tema.
 - `src/paginas/Login.jsx`, `src/paginas/Portal.jsx`: telas de login e acompanhamento.
-- `src/auth.js`, `src/components/RotaProtegida.jsx`: sessão de demonstração e rota protegida.
-- `src/api.js`: usa `VITE_API_URL` como API principal e o `db.json` público do GitHub como reserva de leitura.
+- `src/services/auth.js`, `src/components/RotaProtegida.jsx`: sessão de demonstração e rota protegida.
+- `src/services/api.js`: usa `VITE_API_URL` como API principal e o `db.json` público do GitHub como reserva de leitura.
 - `src/components/Resumo.jsx`, `GraficoNotas.jsx`, `RedacaoCard.jsx`: métricas, gráfico e cartões de redação.
 - `src/components/AlternarTema.jsx`, `Header.jsx`, `LogoPortal.jsx`: controle visual e marca.
-- `src/estilo.css`: temas, responsividade, contraste e identidade visual.
+- `src/styles/estilo.css`: temas, responsividade, contraste e identidade visual.
 - `src/assets/`: ilustração SVG e os dois arquivos PNG do logotipo.
-- `src/dados.js`, `db.json`: dados de exemplo e banco do JSON Server local.
+- `src/data/dados.js`, `db.json`: dados de exemplo e banco do JSON Server local.
 - `package.json`, `package-lock.json`: dependências e scripts.
 - `vercel.json`, `vite.config.js`: fallback de rotas e configuração do build.
 - `.gitignore`: exclui dependências, build e arquivos locais `.env`.
 
 ## API e publicação
 
-O `src/api.js` tenta primeiro o endereço-base de `VITE_API_URL`. Para a API principal:
+O `src/services/api.js` tenta primeiro o endereço-base de `VITE_API_URL`. Para a API principal:
 
 - `GET /usuarios`: dados da conta demonstrativa (`id`, `nome`, `email`, `senha`).
 - `GET /redacoes`: redações com `id`, `tema`, `status` e `nota` quando corrigidas.
