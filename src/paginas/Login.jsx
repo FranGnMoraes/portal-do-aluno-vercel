@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { salvarSessao } from "../auth.js";
-import { API } from "../api.js";
+import { solicitarApi } from "../api.js";
 import AlternarTema from "../components/AlternarTema.jsx";
 import LogoPortal from "../components/LogoPortal.jsx";
 import "../estilo.css";
@@ -11,11 +11,13 @@ export default function Login({ tema, aoAlternarTema }) {
   const [senha, setSenha] = useState("");
   const [senhaVisivel, setSenhaVisivel] = useState(false);
   const [erro, setErro] = useState(null);
+  const [aviso, setAviso] = useState(null);
   const navegar = useNavigate();
 
   async function entrar(e) {
     e.preventDefault();
     setErro(null);
+    setAviso(null);
 
     const emailInformado = email.trim().toLowerCase();
     if (!emailInformado) {
@@ -27,33 +29,29 @@ export default function Login({ tema, aoAlternarTema }) {
       return;
     }
 
+    let usuarios;
     try {
-      const resp = await fetch(API + "/usuarios");
-      if (!resp.ok) {
-        setErro(
-          API === "http://localhost:3001"
-            ? "A API local respondeu com erro. Confira se o segundo terminal está executando npm run api."
-            : "O serviço de login respondeu com erro. Tente novamente em instantes."
-        );
-        return;
+      const resultado = await solicitarApi("/usuarios");
+      usuarios = resultado.dados;
+      if (resultado.origem === "reserva") {
+        setAviso("A API principal está indisponível; usando dados de reserva para validar o login.");
       }
-      const usuarios = await resp.json();
-      const usuario = usuarios.find(
-        (u) => u.email.toLowerCase() === emailInformado && u.senha === senha
-      );
-      if (!usuario) {
-        setErro("E-mail ou senha não conferem. Verifique os dados e tente novamente.");
-        return;
-      }
-      salvarSessao({ token: "tok_" + usuario.id, nome: usuario.nome });
-      navegar("/");
-    } catch {
-      setErro(
-        API === "http://localhost:3001"
-          ? "Não foi possível conectar à API local. Abra um segundo terminal e execute npm run api para habilitar o login."
-          : "Não foi possível conectar ao serviço de login. Verifique sua conexão e tente novamente."
-      );
+    } catch (error) {
+      console.error("Não foi possível carregar os usuários para o login.", error);
+      setErro("Não foi possível conectar à API principal nem à de reserva. Tente novamente mais tarde.");
+      return;
     }
+
+    const usuario = usuarios.find(
+      (u) => u.email.toLowerCase() === emailInformado && u.senha === senha
+    );
+    if (!usuario) {
+      setErro("E-mail ou senha não conferem. Verifique os dados e tente novamente.");
+      return;
+    }
+
+    salvarSessao({ token: "tok_" + usuario.id, nome: usuario.nome });
+    navegar("/");
   }
 
   return (
@@ -105,6 +103,7 @@ export default function Login({ tema, aoAlternarTema }) {
           </div>
           <button className="btn btn-bloco">Entrar</button>
         </form>
+        {aviso && <p className="aviso-fallback" role="status">{aviso}</p>}
         {erro && <p className="erro" role="alert">{erro}</p>}
         <p className="login-dica">Teste: aluno@portal.com / 1234</p>
       </div>

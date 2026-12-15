@@ -7,36 +7,49 @@ import AlternarTema from "../components/AlternarTema.jsx";
 import "../estilo.css";
 import { useNavigate } from "react-router-dom";
 import { lerSessao, sair } from "../auth.js";
-import { API } from "../api.js";
+import { solicitarApi } from "../api.js";
 
 export default function Portal({ tema, aoAlternarTema }) {
   const [redacoes, setRedacoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
+  const [erroSalvar, setErroSalvar] = useState(null);
+  const [usandoReserva, setUsandoReserva] = useState(false);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("todas");
   const [novoTema, setNovoTema] = useState("");
   const navegar = useNavigate(); const sessao = lerSessao();
 
   useEffect(() => {
-    fetch(API + "/redacoes")
-      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-      .then((dados) => setRedacoes(dados))
-      .catch(() => setErro("Não foi possível carregar."))
+    solicitarApi("/redacoes")
+      .then(({ dados, origem }) => {
+        setRedacoes(dados);
+        setUsandoReserva(origem === "reserva");
+      })
+      .catch((error) => {
+        console.error("Não foi possível carregar as redações.", error);
+        setErro("Não foi possível carregar as redações pela API principal nem pela reserva.");
+      })
       .finally(() => setCarregando(false));
   }, []);
 
   async function adicionar(e) {
     e.preventDefault();
     if (!novoTema.trim()) return;
-    const resp = await fetch(API + "/redacoes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tema: novoTema, status: "em_correcao" }),
-    });
-    const salva = await resp.json();
-    setRedacoes([...redacoes, salva]);
-    setNovoTema("");
+    setErroSalvar(null);
+
+    try {
+      const { dados: salva } = await solicitarApi("/redacoes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tema: novoTema, status: "em_correcao" }),
+      });
+      setRedacoes([...redacoes, salva]);
+      setNovoTema("");
+    } catch (error) {
+      console.error("Não foi possível salvar a nova redação.", error);
+      setErroSalvar("Não foi possível salvar: a API de reserva permite apenas leitura.");
+    }
   }
 
   function logout() { sair(); navegar("/login"); }
@@ -58,6 +71,11 @@ export default function Portal({ tema, aoAlternarTema }) {
 
       <Header tema={tema} />
 
+      {usandoReserva && (
+        <p className="aviso-fallback" role="status">
+          A API principal está indisponível. Exibindo dados de reserva; novas redações não serão salvas.
+        </p>
+      )}
       {!carregando && !erro && <Resumo redacoes={redacoes} />}
       {!carregando && !erro && <GraficoNotas redacoes={redacoes} />}
 
@@ -67,6 +85,7 @@ export default function Portal({ tema, aoAlternarTema }) {
           placeholder="Novo tema de redação…" />
         <button className="btn" type="submit">Adicionar</button>
       </form>
+      {erroSalvar && <p className="erro" role="alert">{erroSalvar}</p>}
 
       <input className="busca" value={busca}
         onChange={(e) => setBusca(e.target.value)}

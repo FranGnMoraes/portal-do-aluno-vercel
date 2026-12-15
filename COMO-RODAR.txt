@@ -20,5 +20,7 @@ Build de produção:
   npm run build      -> gera a pasta dist/
 
 Para requisitos, alterações, aprendizados e instruções de publicação, consulte
-o README.md desta pasta. Antes de publicar, configure VITE_API_URL com uma API
-pública funcional; sem ela, o site tentará acessar o localhost do visitante.
+o README.md desta pasta. Em produção, configure VITE_API_URL para a API
+principal. Se ela falhar, as consultas de login e redações usam o db.json
+público do GitHub como reserva somente para leitura; novas redações não serão
+salvas enquanto a API principal estiver indisponível.

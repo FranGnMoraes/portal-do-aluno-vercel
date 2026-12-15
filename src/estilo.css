@@ -608,6 +608,17 @@ body::before {
   font-weight: 700;
 }
 
+.aviso-fallback {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-accent-border);
+  border-radius: 12px;
+  background: var(--surface-accent);
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .vazio {
   padding: 26px;
   border: 1px dashed var(--line);

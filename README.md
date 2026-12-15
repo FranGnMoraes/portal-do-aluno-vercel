@@ -59,7 +59,7 @@ Não use dados ou senhas reais. A senha está em texto no `db.json` apenas para 
 - `src/App.jsx`, `src/main.jsx`: rotas, inicialização do React Router e tema.
 - `src/paginas/Login.jsx`, `src/paginas/Portal.jsx`: telas de login e acompanhamento.
 - `src/auth.js`, `src/components/RotaProtegida.jsx`: sessão de demonstração e rota protegida.
-- `src/api.js`: URL da API por `VITE_API_URL`; sem ela, usa `http://localhost:3001`.
+- `src/api.js`: usa `VITE_API_URL` como API principal e o `db.json` público do GitHub como reserva de leitura.
 - `src/components/Resumo.jsx`, `GraficoNotas.jsx`, `RedacaoCard.jsx`: métricas, gráfico e cartões de redação.
 - `src/components/AlternarTema.jsx`, `Header.jsx`, `LogoPortal.jsx`: controle visual e marca.
 - `src/estilo.css`: temas, responsividade, contraste e identidade visual.
@@ -71,11 +71,13 @@ Não use dados ou senhas reais. A senha está em texto no `db.json` apenas para 
 
 ## API e publicação
 
-O `src/api.js` usa `VITE_API_URL` como endereço-base. A API precisa oferecer:
+O `src/api.js` tenta primeiro o endereço-base de `VITE_API_URL`. Para a API principal:
 
 - `GET /usuarios`: dados da conta demonstrativa (`id`, `nome`, `email`, `senha`).
 - `GET /redacoes`: redações com `id`, `tema`, `status` e `nota` quando corrigidas.
 - `POST /redacoes`: gravação de uma nova redação; também é necessário permitir CORS para o domínio publicado.
+
+Se a API principal falhar ao consultar `GET /usuarios` ou `GET /redacoes`, o portal busca as mesmas listas no [db.json público do repositório de deploy](https://raw.githubusercontent.com/FranGnMoraes/portal-do-aluno-vercel/main/db.json). A reserva é somente para leitura; quando a API principal estiver indisponível, não será possível salvar redações. O portal informa quando está usando essa reserva.
 
 Para publicar o front-end no Vercel, conecte este repositório separado com:
 
@@ -84,7 +86,7 @@ Para publicar o front-end no Vercel, conecte este repositório separado com:
 - Output directory: `dist`.
 - Environment variables: configure `VITE_API_URL` nos ambientes de produção e preview, apontando para uma API pública funcional.
 
-`VITE_API_URL` é incluída no código do navegador; não coloque tokens ou segredos em variáveis com prefixo `VITE_`. O JSON Server é local, e o My JSON Server é somente leitura. Os endereços de demonstração testados durante a revisão responderam HTTP 530; portanto, o backend de produção ainda precisa ser escolhido e validado. Sem `VITE_API_URL`, o site publicado tentará acessar o localhost do visitante.
+`VITE_API_URL` é incluída no código do navegador; não coloque tokens ou segredos em variáveis com prefixo `VITE_`. O JSON Server é local e o My JSON Server é somente leitura; a gravação nesse serviço é simulada. Se `VITE_API_URL` não estiver configurada, a aplicação tenta `http://localhost:3001` como API principal e usa o `db.json` público do GitHub como reserva para leituras.
 
 ### Limites de segurança
 
